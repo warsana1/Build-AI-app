@@ -19,7 +19,7 @@ app.get("/api/hello", (req: Request, res: Response) => {
   res.send({ message: "Hello from the API" });
 });
 
-app.post("/api/post", async (req: Request, res: Response) => {
+app.post("/api/chat", async (req: Request, res: Response) => {
   const { prompt } = req.body;
 
   const response = await client.responses.create({
