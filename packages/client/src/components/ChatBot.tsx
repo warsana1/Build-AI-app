@@ -44,6 +44,13 @@ const ChatBot = () => {
       handleSubmit(onSubmit)();
     }
   };
+  const onCopyMessage = (e: React.ClipboardEvent) => {
+    const selection = window.getSelection()?.toString().trim();
+    if (selection) {
+      e.preventDefault();
+      e.clipboardData.setData("text/plain", selection);
+    }
+  };
   return (
     <div>
       <div className="flex flex-col gap-4 mb-10">
@@ -51,6 +58,7 @@ const ChatBot = () => {
           return (
             <p
               key={index}
+              onCopy={onCopyMessage}
               className={`px-3 py-1 rounded-xl ${
                 message.role === "user"
                   ? "bg-blue-600 text-white self-end"
