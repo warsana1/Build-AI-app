@@ -3,6 +3,7 @@ import { FaArrowUp } from "react-icons/fa";
 import { useForm } from "react-hook-form";
 import axios from "axios";
 import { useRef, useState } from "react";
+import ReactMarkDown from "react-markdown";
 
 type FormData = {
   prompt: string;
@@ -48,7 +49,7 @@ const ChatBot = () => {
                   : "bg-gray-100 text-black self-start"
               }`}
             >
-              {message.content}
+              <ReactMarkDown>{message.content}</ReactMarkDown>
             </p>
           );
         })}
