@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { reviewService } from "../services/review.service";
+import { productRepository } from "../repositories/product.repository";
+import { reviewRepository } from "../repositories/review.repository";
 
 export const reviewController = {
   async getReviews(req: Request, res: Response) {
@@ -9,6 +11,7 @@ export const reviewController = {
       res.status(400).json({ error: "Invalid product ID" });
       return;
     }
+
     const reviews = await reviewService.getReviews(productId);
     res.json(reviews);
   },
@@ -20,6 +23,19 @@ export const reviewController = {
       res.status(400).json({ error: "Invalid product ID" });
       return;
     }
+
+    const product = await productRepository.getProductById(productId);
+    if (!product) {
+      res.status(400).json({ error: "Invalid product ID" });
+      return;
+    }
+
+    const reviews = await reviewRepository.getReviews(productId, 1);
+    if (reviews.length === 0) {
+      res.status(400).json({ error: "No reviews found for this product" });
+      return;
+    }
+
     const summary = await reviewService.summarizeReviews(productId);
     res.json({ summary });
   },
