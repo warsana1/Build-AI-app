@@ -1,12 +1,13 @@
 import { PrismaClient, type Review } from "../generated/prisma";
 
 export const reviewRepository = {
-  getReviews(productId: number): Promise<Review[]> {
+  getReviews(productId: number, limit?: number): Promise<Review[]> {
     const prisma = new PrismaClient();
 
     return prisma.review.findMany({
       where: { productId: productId },
       orderBy: { createdAt: "desc" },
+      take: limit,
     });
   },
 };
