@@ -1,11 +1,10 @@
 import axios from "axios";
 import StarRating from "./StarRating";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "../ui/button";
 import { HiSparkles } from "react-icons/hi";
 import { useState } from "react";
 import ReviewSkelaton from "./ReviewSkelaton";
-import { set } from "react-hook-form";
 
 interface Props {
   productId: number;
@@ -24,10 +23,14 @@ type ReviewResponse = {
   reviews: Review[];
 };
 
+type SummaryResponse = {
+  summary: string;
+};
+
 const ReviewList = ({ productId }: Props) => {
-  const [summaryError, setSummaryError] = useState("");
-  const [isLoadingSummary, setIsLoadingSummary] = useState(false);
-  const [summary, setSummary] = useState("");
+  const { mutate, isPending, isError, data } = useMutation<SummaryResponse>({
+    mutationFn: async () => summarizeReviews(),
+  });
   const {
     data: reviewData,
     isLoading,
@@ -37,19 +40,11 @@ const ReviewList = ({ productId }: Props) => {
     queryFn: async () => fetchReviews(),
   });
 
-  const handleSummarize = async () => {
-    try {
-      setSummaryError("");
-      setIsLoadingSummary(true);
-      const { data } = await axios.post(
-        `/api/products/${productId}/reviews/summarize`
-      );
-      setSummary(data.summary);
-    } catch (error) {
-      setSummaryError("Failed to summarize reviews.");
-    } finally {
-      setIsLoadingSummary(false);
-    }
+  const summarizeReviews = async () => {
+    const { data } = await axios.post<SummaryResponse>(
+      `/api/products/${productId}/reviews/summarize`
+    );
+    return data;
   };
 
   const fetchReviews = async () => {
@@ -76,7 +71,7 @@ const ReviewList = ({ productId }: Props) => {
     return <div>No reviews available.</div>;
   }
 
-  const currentSummary = reviewData.summary || summary;
+  const currentSummary = reviewData.summary || data?.summary;
 
   return (
     <>
@@ -88,19 +83,21 @@ const ReviewList = ({ productId }: Props) => {
             <div>
               <Button
                 className="cursor-pointer"
-                onClick={handleSummarize}
-                disabled={isLoadingSummary}
+                onClick={() => mutate()}
+                disabled={isPending}
               >
                 <HiSparkles />
                 Summarize
               </Button>
-              {isLoadingSummary && (
+              {isPending && (
                 <div className="py-3">
                   <ReviewSkelaton />
                 </div>
               )}
-              {summaryError && (
-                <div className="text-red-500">{summaryError}</div>
+              {isError && (
+                <div className="text-red-500">
+                  Could not fetch reviews. Try again
+                </div>
               )}
             </div>
           )}
