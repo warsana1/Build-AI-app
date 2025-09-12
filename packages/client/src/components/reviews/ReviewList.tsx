@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "../ui/button";
 import { HiSparkles } from "react-icons/hi";
 import { useState } from "react";
+import ReviewSkelaton from "./ReviewSkelaton";
 
 interface Props {
   productId: number;
@@ -24,6 +25,7 @@ type ReviewResponse = {
 };
 
 const ReviewList = ({ productId }: Props) => {
+  const [isLoadingSummary, setIsLoadingSummary] = useState(false);
   const [summary, setSummary] = useState("");
   const {
     data: reviewData,
@@ -35,10 +37,12 @@ const ReviewList = ({ productId }: Props) => {
   });
 
   const handleSummarize = async () => {
+    setIsLoadingSummary(true);
     const { data } = await axios.post(
       `/api/products/${productId}/reviews/summarize`
     );
     setSummary(data.summary);
+    setIsLoadingSummary(false);
   };
 
   const fetchReviews = async () => {
@@ -52,11 +56,7 @@ const ReviewList = ({ productId }: Props) => {
     return (
       <div className="flex flex-col gap-5">
         {[1, 2, 3].map((placeholder) => (
-          <div key={placeholder}>
-            <Skeleton width={150} />
-            <Skeleton width={100} />
-            <Skeleton count={2} />
-          </div>
+          <ReviewSkelaton key={placeholder} />
         ))}
       </div>
     );
@@ -78,10 +78,21 @@ const ReviewList = ({ productId }: Props) => {
           {currentSummary ? (
             <p>{currentSummary}</p>
           ) : (
-            <Button onClick={handleSummarize}>
-              <HiSparkles />
-              Summarize
-            </Button>
+            <div>
+              <Button
+                className="cursor-pointer"
+                onClick={handleSummarize}
+                disabled={isLoadingSummary}
+              >
+                <HiSparkles />
+                Summarize
+              </Button>
+              {isLoadingSummary && (
+                <div className="py-3">
+                  <ReviewSkelaton />
+                </div>
+              )}
+            </div>
           )}
         </div>
         <div className="flex flex-col gap-5">
