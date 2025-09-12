@@ -1,11 +1,11 @@
 import axios from "axios";
 import StarRating from "./StarRating";
-import Skeleton from "react-loading-skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "../ui/button";
 import { HiSparkles } from "react-icons/hi";
 import { useState } from "react";
 import ReviewSkelaton from "./ReviewSkelaton";
+import { set } from "react-hook-form";
 
 interface Props {
   productId: number;
@@ -25,6 +25,7 @@ type ReviewResponse = {
 };
 
 const ReviewList = ({ productId }: Props) => {
+  const [summaryError, setSummaryError] = useState("");
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
   const [summary, setSummary] = useState("");
   const {
@@ -37,12 +38,18 @@ const ReviewList = ({ productId }: Props) => {
   });
 
   const handleSummarize = async () => {
-    setIsLoadingSummary(true);
-    const { data } = await axios.post(
-      `/api/products/${productId}/reviews/summarize`
-    );
-    setSummary(data.summary);
-    setIsLoadingSummary(false);
+    try {
+      setSummaryError("");
+      setIsLoadingSummary(true);
+      const { data } = await axios.post(
+        `/api/products/${productId}/reviews/summarize`
+      );
+      setSummary(data.summary);
+    } catch (error) {
+      setSummaryError("Failed to summarize reviews.");
+    } finally {
+      setIsLoadingSummary(false);
+    }
   };
 
   const fetchReviews = async () => {
@@ -91,6 +98,9 @@ const ReviewList = ({ productId }: Props) => {
                 <div className="py-3">
                   <ReviewSkelaton />
                 </div>
+              )}
+              {summaryError && (
+                <div className="text-red-500">{summaryError}</div>
               )}
             </div>
           )}
