@@ -21,15 +21,22 @@ type ReviewResponse = {
 };
 
 const ReviewList = ({ productId }: Props) => {
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [reviewData, setReviewData] = useState<ReviewResponse | null>(null);
+
   const fetchReviews = async () => {
-    setLoading(true);
-    const { data } = await axios.get<ReviewResponse>(
-      `/api/products/${productId}/reviews`
-    );
-    setReviewData(data);
-    setLoading(false);
+    try {
+      setLoading(true);
+      const { data } = await axios.get<ReviewResponse>(
+        `/api/products/${productId}/reviewsx`
+      );
+      setReviewData(data);
+    } catch (error) {
+      setError("Failed to load reviews.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -48,6 +55,9 @@ const ReviewList = ({ productId }: Props) => {
         ))}
       </div>
     );
+  }
+  if (error) {
+    return <div className="text-red-500">{error}</div>;
   }
 
   return (
