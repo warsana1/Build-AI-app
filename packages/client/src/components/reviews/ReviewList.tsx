@@ -4,6 +4,7 @@ import Skeleton from "react-loading-skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "../ui/button";
 import { HiSparkles } from "react-icons/hi";
+import { useState } from "react";
 
 interface Props {
   productId: number;
@@ -23,6 +24,7 @@ type ReviewResponse = {
 };
 
 const ReviewList = ({ productId }: Props) => {
+  const [summary, setSummary] = useState("");
   const {
     data: reviewData,
     isLoading,
@@ -31,6 +33,13 @@ const ReviewList = ({ productId }: Props) => {
     queryKey: ["reviews", productId],
     queryFn: async () => fetchReviews(),
   });
+
+  const handleSummarize = async () => {
+    const { data } = await axios.post(
+      `/api/products/${productId}/reviews/summarize`
+    );
+    setSummary(data.summary);
+  };
 
   const fetchReviews = async () => {
     const { data } = await axios.get<ReviewResponse>(
@@ -56,14 +65,20 @@ const ReviewList = ({ productId }: Props) => {
     return <div className="text-red-500">{error.message}</div>;
   }
 
+  if (!reviewData || reviewData.reviews.length === 0) {
+    return <div>No reviews available.</div>;
+  }
+
+  const currentSummary = reviewData.summary || summary;
+
   return (
     <>
       <div>
         <div className="mb-3">
-          {reviewData?.summary ? (
-            <p>{reviewData.summary}</p>
+          {currentSummary ? (
+            <p>{currentSummary}</p>
           ) : (
-            <Button>
+            <Button onClick={handleSummarize}>
               <HiSparkles />
               Summarize
             </Button>
