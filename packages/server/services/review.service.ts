@@ -13,14 +13,9 @@ export const reviewService = {
     const joinedReviews = reviews.map((r) => r.content).join("\n");
     const prompt = template.replace("${reviews}", joinedReviews);
 
-    const response = await llmClient.generateText({
-      model: "gpt-4.1",
-      prompt: prompt,
-      temperature: 0.2,
-      maxTokens: 500,
-    });
+    const response = await llmClient.generateTextHF(joinedReviews);
 
-    const summary = response.text;
+    const summary = response;
     await reviewRepository.storeReviewSummary(productId, summary);
     return summary;
   },

@@ -1,6 +1,9 @@
 import OpenAI from "openai";
+import { InferenceClient } from "@huggingface/inference";
 
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const OpenAIClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+const huggingfaceClient = new InferenceClient(process.env.HF_TOKEN);
 
 type GenerateTextOptions = {
   model?: string;
@@ -25,7 +28,7 @@ export const llmClient = {
     instructions,
     previousResponseId,
   }: GenerateTextOptions): Promise<GenerateTextResult> {
-    const response = await client.responses.create({
+    const response = await OpenAIClient.responses.create({
       model,
       instructions,
       input: prompt,
@@ -34,5 +37,13 @@ export const llmClient = {
       previous_response_id: previousResponseId,
     });
     return { id: response.id, text: response.output_text };
+  },
+  async generateTextHF(text: string) {
+    const output = await huggingfaceClient.summarization({
+      model: "facebook/bart-large-cnn",
+      inputs: text,
+      provider: "hf-inference",
+    });
+    return output.summary_text;
   },
 };
