@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { InferenceClient } from "@huggingface/inference";
+import SummarizePrompt from "../prompts/summarize-reviews.txt";
 
 const OpenAIClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -38,12 +39,21 @@ export const llmClient = {
     });
     return { id: response.id, text: response.output_text };
   },
-  async generateTextHF(text: string) {
-    const output = await huggingfaceClient.summarization({
-      model: "facebook/bart-large-cnn",
-      inputs: text,
-      provider: "hf-inference",
+  async summarizeReviews(text: string) {
+    const chatCompletion = await huggingfaceClient.chatCompletion({
+      provider: "cerebras",
+      model: "meta-llama/Llama-3.1-8B-Instruct",
+      messages: [
+        {
+          role: "system",
+          content: SummarizePrompt,
+        },
+        {
+          role: "user",
+          content: text,
+        },
+      ],
     });
-    return output.summary_text;
+    return chatCompletion.choices[0]?.message.content || "";
   },
 };
