@@ -1,10 +1,13 @@
 import OpenAI from "openai";
 import { InferenceClient } from "@huggingface/inference";
 import SummarizePrompt from "../prompts/summarize-reviews.txt";
+import { Ollama } from "ollama";
 
 const OpenAIClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 const huggingfaceClient = new InferenceClient(process.env.HF_TOKEN);
+
+const ollamaClient = new Ollama();
 
 type GenerateTextOptions = {
   model?: string;
@@ -40,9 +43,8 @@ export const llmClient = {
     return { id: response.id, text: response.output_text };
   },
   async summarizeReviews(text: string) {
-    const chatCompletion = await huggingfaceClient.chatCompletion({
-      provider: "cerebras",
-      model: "meta-llama/Llama-3.1-8B-Instruct",
+    const response = await ollamaClient.chat({
+      model: "tinyllama",
       messages: [
         {
           role: "system",
@@ -54,6 +56,6 @@ export const llmClient = {
         },
       ],
     });
-    return chatCompletion.choices[0]?.message.content || "";
+    return response.message.content;
   },
 };
